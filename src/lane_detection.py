@@ -46,9 +46,17 @@ def detect_lanes(image):
     lane_mask = np.zeros_like(gray)
     detected_lines = 0
 
+    
     if lines is not None:
-        for line in lines:
-            x1, y1, x2, y2 = line[0]
+
+        # Normalize HoughLinesP output to (N, 4)
+        line_segments = np.asarray(lines).reshape(-1, 4)
+
+        for x1, y1, x2, y2 in line_segments:
+
+            x1, y1, x2, y2 = map(
+                int, (x1, y1, x2, y2)
+            )
 
             dx = x2 - x1
             dy = y2 - y1
@@ -59,6 +67,7 @@ def detect_lanes(image):
                 else float("inf")
             )
 
+            # Ignore nearly horizontal lines
             if slope < 0.4:
                 continue
 
@@ -72,22 +81,22 @@ def detect_lanes(image):
 
             detected_lines += 1
 
-    # Step 7: Visualize detected lanes
-    overlay = image.copy()
-    overlay[lane_mask > 0] = (0, 255, 0)
+        # Step 7: Visualize detected lanes
+        overlay = image.copy()
+        overlay[lane_mask > 0] = (0, 255, 0)
 
-    result = cv2.addWeighted(
-        image, 0.5, overlay, 0.5, 0
-    )
+        result = cv2.addWeighted(
+            image, 0.5, overlay, 0.5, 0
+        )
 
-    return {
-        "gray": gray,
-        "edges": edges,
-        "roi_edges": roi_edges,
-        "lane_mask": lane_mask,
-        "lane_overlay": result,
-        "detected_lines": detected_lines
-    }
+        return {
+            "gray": gray,
+            "edges": edges,
+            "roi_edges": roi_edges,
+            "lane_mask": lane_mask,
+            "lane_overlay": result,
+            "detected_lines": detected_lines
+        }
 
 
 def main():
